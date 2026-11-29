@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- api-service/apiservice-configmap.yaml
+- api-service/apiservice-deployment.yaml
+- api-service/apiservice-service.yaml
+- frontend/frontend-deployment.yaml
+- frontend/frontend-service.yaml
+- frontend/nginx-configmap.yaml
+- gateway-service/gatewayservice-configmap.yaml
+- gateway-service/gatewayservice-deployment.yaml
+- gateway-service/gatewayservice-service.yaml
+- worker-service/workerservice-configmap.yaml
+- worker-service/workerservice-deployment.yaml
+- ingress/apiservice-ingress.yaml
+- ingress/frontendservice-ingress.yaml
+- ingress/gatewayservice-ingress.yaml
+- ingress/http-redirect-ingress.yaml
+- ingress/https-redirect-middleware.yaml
