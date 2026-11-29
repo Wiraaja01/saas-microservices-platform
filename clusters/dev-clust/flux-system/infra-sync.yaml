@@ -6,6 +6,7 @@ metadata:
 spec:
   interval: 3m
   path: ./clusters/infrastructure
+  prune: true
   targetNamespace: microservice-app
   sourceRef:
     kind: GitRepository
