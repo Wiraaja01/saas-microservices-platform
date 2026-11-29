@@ -54,15 +54,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: "1. Checkout code"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: "2. Configure Node.js"
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
-          cache: npm
+          cache: npm 
           cache-dependency-path: ${{ inputs.app_path }}/package-lock.json
 
       - name: "3. Install dependencies"
