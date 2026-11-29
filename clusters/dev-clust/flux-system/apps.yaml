@@ -5,7 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 5m
-  path: ./clusters/apps
+  path: ./apps
   prune: true
   targetNamespace: microservice-app
   sourceRef:
