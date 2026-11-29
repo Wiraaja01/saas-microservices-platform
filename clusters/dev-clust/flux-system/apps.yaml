@@ -5,13 +5,10 @@ metadata:
   namespace: flux-system
 spec:
   interval: 5m
-  path: ./apps
+  path: ./clusters/apps
   prune: true
   targetNamespace: microservice-app
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  dependsOn:
-  - name: flux-system
-  timeout: 2m
