@@ -5,3 +5,4 @@ resources:
 - gotk-sync.yaml
 - namespace.yaml
 - apps.yaml
+- infra-sync.yaml

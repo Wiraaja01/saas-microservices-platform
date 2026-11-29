@@ -5,7 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 3m
-  path: ./infrasturcture
+  path: ./clusters/infrastructure
   targetNamespace: microservice-app
   sourceRef:
     kind: GitRepository
