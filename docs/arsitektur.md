@@ -99,6 +99,8 @@ diperlukan untuk **outbound** internet dari private subnet.
 
 ## 3. Catatan penting
 
+- Detail konfigurasi network (VPC, route table, NAT/iptables, DNS node dan
+  CoreDNS) ada di [`jaringan.md`](jaringan.md).
 - `apiservice-secret` berisi `JWT_SECRET`, `POSTGRES_USER`,
   `POSTGRES_PASSWORD`, `POSTGRES_DB`, `tls.crt`, dan `tls.key`.
   Jangan ditimpa oleh tool sertifikat lain.

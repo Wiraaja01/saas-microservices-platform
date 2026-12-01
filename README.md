@@ -31,12 +31,12 @@ Public traffic takes the direct path: a DNS `A` record points to the Elastic IP 
 
 - Custom VPC `10.30.0.0/16` with public subnet `10.30.1.0/24` and private subnet `10.30.10.0/24`.
 - NAT instance (t3.micro, private IP `10.30.1.151`) with an Elastic IP (`15.232.223.13`). It provides outbound internet access for the private subnet (image pulls, package installs) and forwards inbound public traffic to the appserver.
-- The NAT instance is configured by Terraform `user_data`, which:
-  - enables `net.ipv4.ip_forward` permanently (`/etc/sysctl.d/99-nat-forward.conf`);
+- The NAT instance runs `iptables`, which:
+  - enables `net.ipv4.ip_forward` permanently (`/etc/sysctl.d/99-nat-forward.conf` and `/etc/sysctl.conf`);
   - keeps `POSTROUTING MASQUERADE` for `10.30.10.0/24` so the private subnet can reach the internet;
   - adds `PREROUTING` DNAT rules for TCP `:80` and `:443` to `10.30.10.234:80/443` (the appserver). The rules are scoped with `! -s 10.30.0.0/16`, so outbound HTTP/HTTPS from the node itself is not redirected back to Traefik;
   - adds matching `FORWARD ACCEPT` rules and persists everything with `netfilter-persistent save`.
-- Because `user_data` only runs on first boot, the same script is applied to the running instance through SSM when the rules need to change or be repaired.
+- These rules are applied to the running instance through SSM and persisted in `/etc/iptables/rules.v4`; they are **not** currently declared as Terraform `user_data`. Full details, verification, and an idempotent re-apply script are in [`docs/jaringan.md`](docs/jaringan.md).
 - `appserver` (k3s) at `10.30.10.234` and `monitoring` EC2 instances live in the private subnet with no public IP.
 - Security groups allow `:80`/`:443` to the NAT instance and from the NAT instance to the appserver only; there is no SSH or Kubernetes API inbound rule.
 - SSM interface endpoints (`ssm`, `ssmmessages`, `ec2messages`) plus an IAM instance profile allow admin access through SSM port forwarding. No bastion and no SSH port are used.
@@ -206,7 +206,7 @@ On first run, apply the Prisma migrations in `apps/api-service/prisma/migrations
 terraform -chdir=terraform output
 ```
 
-Create an `A` record for `tokenaiku.my.id` pointing at the NAT Elastic IP (for this deployment `15.232.223.13`). The NAT `user_data` already forwards `:80`/`:443` to the appserver, so no extra port-forwarding is needed. Verify:
+Create an `A` record for `tokenaiku.my.id` pointing at the NAT Elastic IP (for this deployment `15.232.223.13`). The NAT instance already forwards `:80`/`:443` to the appserver, so no extra port-forwarding is needed. Verify:
 
 ```bash
 curl -I http://tokenaiku.my.id          # 308 -> https://tokenaiku.my.id/
@@ -216,7 +216,7 @@ curl -k https://tokenaiku.my.id/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"hi"}]}'   # {"error":"API key required ..."}
 ```
 
-If a DNAT rule needs to be repaired on a running NAT instance (Terraform `user_data` only runs at first boot), connect with `aws ssm start-session --target <nat-instance-id>` and re-run the `iptables`/`sysctl` block from `terraform/main.tf`.
+If a DNAT rule needs to be repaired on a running NAT instance (for example after the instance is replaced), connect with `aws ssm start-session --target <nat-instance-id>` and run the idempotent script in [`docs/jaringan.md`](docs/jaringan.md#45-skrip-penerapan-idempoten).
 
 #### Optional: Cloudflare Tunnel
 
