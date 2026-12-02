@@ -122,3 +122,5 @@ docs/cicd-api-service.md
 docs/panduan-sonarqube.md
 # Kalau nanti mau semua catatan lokal di-ignore sekaligus, pakai pola folder:
 # docs/local/
+
+./monitoring/README.md
