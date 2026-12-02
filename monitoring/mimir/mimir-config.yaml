@@ -1,0 +1,54 @@
+multitenancy_enabled: false
+
+server:
+  http_listen_port: 9009
+  log_level: warn
+
+# 7 hari retensi, cukup untuk single-host demo. Naikkan bila disk diperbesar.
+limits:
+  ingestion_rate: 20000
+  ingestion_burst_size: 30000
+  max_global_series_per_user: 20000
+  out_of_order_time_window: 30m
+  compactor_blocks_retention_period: 168h
+
+blocks_storage:
+  backend: filesystem
+  filesystem:
+    dir: /data/blocks
+  bucket_store:
+    sync_dir: /data/tsdb-sync
+  tsdb:
+    dir: /data/tsdb
+
+compactor:
+  data_dir: /data/compactor
+  cleanup_interval: 15m
+  sharding_ring:
+    kvstore:
+      store: memberlist
+
+distributor:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+
+ingester:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+    replication_factor: 1
+
+store_gateway:
+  sharding_ring:
+    replication_factor: 1
+
+ruler_storage:
+  backend: filesystem
+  filesystem:
+    dir: /data/ruler
+
+usage_stats:
+  enabled: false
