@@ -74,12 +74,12 @@ Public traffic takes the direct path: a DNS `A` record points to the Elastic IP 
 
 CI runs in GitHub Actions via one reusable workflow (`.github/workflows/ci-template.yaml`) called by four service workflows. Triggers: `push`/`pull_request` to `main` filtered per service path, plus `workflow_dispatch`.
 
-| Service workflow | Tests | SonarQube | Trivy image scan | Push image | Deploy |
+| Service workflow | Tests | SonarQube | Trivy image scan | Push image |
 |---|---|---|---|---|---|
-| `ci-api-service.yaml` | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `ci-gateway-service.yaml` | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `ci-worker-service.yaml` | ❌ | ✅ | ❌ | ✅ | ❌ |
-| `ci-frontend-service.yaml` | ❌ | ✅ | ❌ | ✅ | ❌ |
+| `ci-api-service.yaml` | ✅ | ✅ | ✅ | ✅ |
+| `ci-gateway-service.yaml` | ✅ | ✅ | ✅ | ✅ |
+| `ci-worker-service.yaml` | ❌ | ✅ | ❌ | ✅ |
+| `ci-frontend-service.yaml` | ❌ | ✅ | ❌ | ✅ |
 
 Pipeline steps: checkout (`fetch-depth: 0`) → Node 22 setup with npm cache → `npm ci` (frontend uses `--legacy-peer-deps`) → optional Prisma generate / build / syntax check → optional `npm test -- --ci --coverage` → SonarCloud scan → Docker login → local image build tagged `:scan` → optional Trivy scan (`CRITICAL,HIGH`, fail on findings) → rebuild and push `:${github.sha}` and `:latest`.
 
@@ -293,5 +293,4 @@ The monitoring EC2 instance is created by Terraform and has no public IP. Connec
 - [`docs/arsitektur.md`](./docs/arsitektur.md) — infrastructure, ingress, and Cloudflare Tunnel diagrams.
 - [`docs/jaringan.md`](./docs/jaringan.md) — VPC, route tables, security groups, NAT/iptables, node DNS, and Kubernetes (CoreDNS) DNS.
 - [`docs/akses-kubectl.md`](./docs/akses-kubectl.md) — kubectl access from a laptop through SSM.
-- [`docs/cicd-api-service.md`](./docs/cicd-api-service.md) — CI/CD walkthrough for the API service (note: some deploy/coverage sections describe intended behavior not yet implemented).
 - [`docs/panduan-sonarqube.md`](./docs/panduan-sonarqube.md) — SonarQube setup and usage.
