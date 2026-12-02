@@ -1,0 +1,96 @@
+name: lgtm-monitoring
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  grafana:
+    image: grafana/grafana:13.3.2
+    container_name: lgtm-grafana
+    restart: unless-stopped
+    depends_on:
+      - loki
+      - tempo
+      - mimir
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GOMEMLIMIT: 340MiB
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      # Hanya localhost; akses dari laptop lewat SSM port forwarding.
+      - "127.0.0.1:3000:3000"
+    mem_limit: 384m
+    cpus: 0.40
+    logging: *default-logging
+
+  loki:
+    image: grafana/loki:3.6.23
+    container_name: lgtm-loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/loki-config.yaml
+    environment:
+      GOGC: "75"
+      GOMEMLIMIT: 250MiB
+    volumes:
+      - ./loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki-data:/loki
+    ports:
+      # Dibuka ke VPC agar app/collector bisa push log.
+      - "3100:3100"
+    mem_limit: 288m
+    cpus: 0.40
+    logging: *default-logging
+
+  tempo:
+    image: grafana/tempo:2.8.4
+    container_name: lgtm-tempo
+    restart: unless-stopped
+    command: -config.file=/etc/tempo/tempo-config.yaml
+    environment:
+      GOGC: "75"
+      GOMEMLIMIT: 250MiB
+    volumes:
+      - ./tempo/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
+      - tempo-data:/var/tempo
+    ports:
+      # OTLP ingest (gRPC/HTTP) + UI/API untuk debugging lewat SSM.
+      - "4317:4317"
+      - "4318:4318"
+      - "127.0.0.1:3200:3200"
+    mem_limit: 288m
+    cpus: 0.40
+    logging: *default-logging
+
+  mimir:
+    image: grafana/mimir:3.2.7
+    container_name: lgtm-mimir
+    restart: unless-stopped
+    command: -config.file=/etc/mimir/mimir-config.yaml
+    environment:
+      # Mimir adalah komponen paling berat; GOGC rendah menekan lonjakan heap.
+      GOGC: "50"
+      GOMEMLIMIT: 400MiB
+    volumes:
+      - ./mimir/mimir-config.yaml:/etc/mimir/mimir-config.yaml:ro
+      - mimir-data:/data
+    ports:
+      # Remote write dari Tempo/Alloy dan query dari Grafana.
+      - "9009:9009"
+    mem_limit: 448m
+    cpus: 0.60
+    logging: *default-logging
+
+volumes:
+  grafana-data:
+  loki-data:
+  tempo-data:
+  mimir-data:
