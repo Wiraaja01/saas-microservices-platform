@@ -21,7 +21,7 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
     ports:
       - "127.0.0.1:3000:3000"
-    mem_limit: 384m
+    mem_limit: 300m #untuk hemat memori
     cpus: 0.40
 
   loki:
