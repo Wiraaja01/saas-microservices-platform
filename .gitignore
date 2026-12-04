@@ -120,6 +120,7 @@ data/
 # Catatan belajar lokal — jangan ikut ke GitHub
 docs/cicd-api-service.md
 docs/panduan-sonarqube.md
+docs/jaringan.md
 # Kalau nanti mau semua catatan lokal di-ignore sekaligus, pakai pola folder:
 # docs/local/
 
