@@ -127,6 +127,42 @@ resource "aws_vpc_security_group_egress_rule" "monitoring_egress" {
   description       = "Allow all"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "monitoring_ingress_loki" {
+  security_group_id = aws_security_group.aws_sg_monitoring.id
+  cidr_ipv4         = var.private_subnet_cidr
+  ip_protocol       = "tcp"
+  from_port         = 3100
+  to_port           = 3100
+  description       = "Allow Loki push/query from private subnet"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "monitoring_ingress_tempo_grpc" {
+  security_group_id = aws_security_group.aws_sg_monitoring.id
+  cidr_ipv4         = var.private_subnet_cidr
+  ip_protocol       = "tcp"
+  from_port         = 4317
+  to_port           = 4317
+  description       = "Allow Tempo OTLP gRPC from private subnet"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "monitoring_ingress_tempo_http" {
+  security_group_id = aws_security_group.aws_sg_monitoring.id
+  cidr_ipv4         = var.private_subnet_cidr
+  ip_protocol       = "tcp"
+  from_port         = 4318
+  to_port           = 4318
+  description       = "Allow Tempo OTLP HTTP from private subnet"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "monitoring_ingress_mimir" {
+  security_group_id = aws_security_group.aws_sg_monitoring.id
+  cidr_ipv4         = var.private_subnet_cidr
+  ip_protocol       = "tcp"
+  from_port         = 9009
+  to_port           = 9009
+  description       = "Allow Mimir remote write/query from private subnet"
+}
+
 resource "aws_security_group" "aws_sg_nat" {
   name        = "aws_sg_nat"
   description = "Security group for NAT instance"
@@ -248,7 +284,10 @@ resource "aws_instance" "nat" {
   }
 
   lifecycle {
-    ignore_changes = [ami]
+    # user_data NAT di-set di luar config ini (script iptables/DNAT).
+    # Tanpa ignore_changes, provider mengusulkan diff user_data yang memicu
+    # stop/start NAT dan berisiko memutus internet private subnet.
+    ignore_changes = [ami, user_data]
   }
 }
 
