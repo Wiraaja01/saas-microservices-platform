@@ -6,7 +6,7 @@ metadata:
 data:
   config.alloy: |
     logging {
-      level  = "warn"
+      level  = "debug"
       format = "logfmt"
     }
 
