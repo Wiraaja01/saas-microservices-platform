@@ -94,7 +94,7 @@ jalur publik yang berjalan adalah DNS + NAT DNAT di atas.
 |---|---|---|
 | `aws_sg_nat` (`sg-07cb13f76a947e667`) | TCP `80`, `443` dari `0.0.0.0/0`; semua protokol dari `10.30.10.0/24` | Semua |
 | `aws_sg_app` (`sg-0489d4203a1742f30`) | TCP `80`, `443` **hanya dari SG NAT** | Semua |
-| `aws_sg_monitoring` (`sg-08e79d7a38da9a43c`) | Tidak ada aturan inbound | Semua |
+| `aws_sg_monitoring` (`sg-08e79d7a38da9a43c`) | TCP `3100`, `4317`, `4318`, `9009` dari `10.30.10.0/24` | Semua |
 | `aws_sg_vpc_endpoint` (`sg-06080f686421e4bdf`) | TCP `443` dari `10.30.0.0/16` | Semua |
 | `default` (`sg-0e9314b72868a5f4f`) | Self-reference | Semua |
 
