@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: monitoring-sync
+  namespace: flux-system
+spec:
+  interval: 3m
+  path: ./clusters_GitOps/monitoring
+  prune: true
+  targetNamespace: microservice-app
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  dependsOn:
+  - name: flux-system
+  timeout: 2m

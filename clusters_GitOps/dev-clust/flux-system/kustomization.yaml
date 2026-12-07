@@ -6,3 +6,4 @@ resources:
 - namespace.yaml
 - apps.yaml
 - infra-sync.yaml
+- monitoring-sync.yaml
