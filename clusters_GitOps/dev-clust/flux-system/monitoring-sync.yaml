@@ -7,7 +7,7 @@ spec:
   interval: 3m
   path: ./clusters_GitOps/monitoring
   prune: true
-  targetNamespace: microservice-app
+  targetNamespace: monitoring
   sourceRef:
     kind: GitRepository
     name: flux-system
