@@ -15,14 +15,14 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
-      GOMEMLIMIT: 340MiB
+      GOMEMLIMIT: 480MiB
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
     ports:
       - "127.0.0.1:3000:3000"
-    mem_limit: 300m #untuk hemat memori
-    cpus: 0.40
+    mem_limit: 512m #untuk hemat memori
+    cpus: 0.80
 
   loki:
     image: grafana/loki:3.6.23
