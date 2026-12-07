@@ -4,6 +4,6 @@ resources:
 - gotk-components.yaml
 - gotk-sync.yaml
 - namespace.yaml
-- apps.yaml
+- apps-sync.yaml
 - infra-sync.yaml
 - monitoring-sync.yaml
