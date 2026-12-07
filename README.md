@@ -4,7 +4,9 @@ A personal DevOps project: an AI API gateway platform running on a single-node k
 
 ## Project Overview
 
-- **Infrastructure as Code:** Terraform provisions a VPC `10.30.0.0/16` with a public subnet (NAT instance) and a private subnet (appserver + monitoring host). The instances have no public IP and are reachable only through AWS SSM.
+![Tampilan Depan Website](./asset/image/Frontend-App.png)
+
+- **Infrastructure as Code:** Terraform provisions a VPC `10.30.0.0/16` with a public subnet (NAT instance) and a private subnet (appserver + monitoring host). The instances have no public IP and are reachable only through AWS SSM for security measuring.
 
 - **Application:** Four Node.js services plus a data layer.
   - `frontend-service` — React + Vite dashboard served by nginx.
@@ -20,12 +22,6 @@ A personal DevOps project: an AI API gateway platform running on a single-node k
 - **Security:** Private subnets, no SSH or Kubernetes API inbound rules, SSM Session Manager for admin access, Kubernetes Secrets for credentials, API-key auth, and rate limiting. Grafana is additionally protected by Cloudflare Access.
 
 - **Monitoring:** A private monitoring host runs Grafana, Loki, Tempo, and Mimir via Docker Compose. Alloy runs as a DaemonSet on k3s, tails pod logs into Loki, and exposes an OTLP endpoint for traces.
-
-## Application
-
-The frontend is a React dashboard for the LinkForge AI platform: login, API keys, request logs, and a chat playground.
-
-![Frontend application](./asset/image/Frontend-App.png)
 
 ## Architecture
 
@@ -117,6 +113,7 @@ Flux then reconciles the application and ingress manifests from `clusters_GitOps
 kubectl -n microservice-app get pods,svc,ingress
 ```
 
+
 ### 4. Deploy the Monitoring Stack
 
 Copy `monitoring/` to the private monitoring host, create `.env` from `.env.example`, and start it:
@@ -151,4 +148,4 @@ docker compose up --build
 - [`docs/jaringan.md`](./docs/jaringan.md) — VPC, security groups, NAT/iptables, and DNS.
 - [`docs/akses-kubectl.md`](./docs/akses-kubectl.md) — kubectl access through SSM.
 - [`docs/cicd-api-service.md`](./docs/cicd-api-service.md) — pipeline details.
-- [`docs/panduan-sonarqube.md`](./docs/panduan-sonarqube.md) — SonarQube setup.
+
