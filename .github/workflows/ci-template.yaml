@@ -128,8 +128,6 @@ jobs:
           scan-type: "image"
           image-ref: ${{ inputs.image_name }}:scan
           format: "table"
-          # exit-code 0 = laporkan temuan saja, jangan gagalkan pipeline
-          # karena CVE baru di base image. Pakai "1" kalau ingin jadi gate.
           exit-code: "0"
           ignore-unfixed: true
           severity: "CRITICAL,HIGH"
