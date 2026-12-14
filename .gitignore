@@ -78,6 +78,10 @@ terraform/override.tf.json
 terraform/*_override.tf
 terraform/*_override.tf.json
 
+infra/**/*.tfstate
+infra/**/*.tfstate.*
+infra/**/.terraform/
+infra/**/*.kubeconfig
 
 kubernetes/**/secret.yaml
 kubernetes/**/secrets.yaml
