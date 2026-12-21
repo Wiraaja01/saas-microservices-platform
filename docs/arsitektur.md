@@ -97,7 +97,24 @@ diperlukan untuk **outbound** internet dari private subnet.
 
 ---
 
-## 3. Catatan penting
+## 3. Rencana on-prem
+
+![On-prem architecture](../asset/image/On-Prem-Architecture.png)
+
+Skema target kalau cluster dipindah ke server sendiri: k3s, Traefik, Flux, dan
+LGTM tetap sama. Ingress hanya lewat **Cloudflare Tunnel** (outbound), jadi
+tidak butuh public IP, NAT/DNAT, atau port forwarding. Storage memakai
+`local-path`, dan Grafana tetap di belakang Cloudflare Access.
+
+`infra/onprem/terraform` sudah membuat VM k3s di host libvirt + KVM (cloud-init
+NoCloud, storage pool `default`, disk qcow2 copy-on-write). VM langsung
+meng-install k3s saat boot pertama; langkah lengkapnya ada di
+[`infra/onprem/terraform/README.md`](../infra/onprem/terraform/README.md).
+Ansible belum dipakai, jadi konfigurasi setelah boot masih manual.
+
+---
+
+## 4. Catatan penting
 
 - Detail konfigurasi network (VPC, route table, NAT/iptables, DNS node dan
   CoreDNS) ada di [`jaringan.md`](jaringan.md).

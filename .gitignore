@@ -81,7 +81,17 @@ terraform/*_override.tf.json
 infra/**/*.tfstate
 infra/**/*.tfstate.*
 infra/**/.terraform/
+infra/**/*.tfvars
+infra/**/*.tfvars.json
 infra/**/*.kubeconfig
+infra/**/.terraform.lock.hcl
+
+# On-prem: yang di-commit hanya kode inti (main.tf, variables.tf, outputs.tf).
+# Template cloud-init, tfvars, contoh tfvars, dan README tetap lokal saja.
+infra/onprem/terraform/templates/
+infra/onprem/terraform/terraform.tfvars.example
+infra/onprem/terraform/README.md
+
 
 kubernetes/**/secret.yaml
 kubernetes/**/secrets.yaml

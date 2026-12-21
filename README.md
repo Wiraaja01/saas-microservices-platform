@@ -35,6 +35,16 @@ Public traffic resolves `tokenaiku.my.id` to the NAT Elastic IP. The NAT instanc
 | `/api` | `apiservice-service:4000` |
 | `/v1` | `gatewayservice-service:5000` |
 
+### On-prem plan
+
+![On-prem architecture](./asset/image/On-Prem-Architecture.png)
+
+The same stack (k3s, Traefik, Flux, LGTM) moves to a self-hosted server. Ingress
+stays outbound-only through Cloudflare Tunnel, so no public IP, NAT/DNAT, or
+port forwarding is required. `infra/onprem/terraform` provisions the k3s VM on
+libvirt/KVM with cloud-init (Ubuntu Noble, storage pool `default`, qcow2
+copy-on-write); see [`infra/onprem/terraform/README.md`](./infra/onprem/terraform/README.md).
+
 ## CI/CD Pipeline
 
 ![CI/CD pipeline](./asset/image/CICD-Pipeline.png)
