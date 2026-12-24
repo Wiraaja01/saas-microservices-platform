@@ -94,11 +94,11 @@ infra/onprem/terraform/README.md
 
 
 # Kubernetes: manifest Secret (data base64 = mudah di-decode, jangan di-commit)
-# Folder manual seluruhnya lokal saja
-kubernetes_manual/
-# Pola manifest Secret di folder mana pun (termasuk clusters_GitOps / infra)
+# kubernetes_manual/ boleh di-commit, kecuali file Secret di tiap direktori service
 secret.yaml
 secrets.yaml
+secret*.yaml
+secrets*.yaml
 *-secret.yaml
 *-secrets.yaml
 secret-*.yaml
