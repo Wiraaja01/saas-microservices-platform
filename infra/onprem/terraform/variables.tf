@@ -94,7 +94,7 @@ variable "k3s_channel" {
   default     = "stable"
 }
 
-# --- VM_APP_02 (worker sementara, sebelum refactor module) ------------------
+# --- VM_APP_02 (worker) -----------------------------------------------------
 variable "vm02_name" {
   description = "Nama domain sekaligus hostname worker."
   type        = string

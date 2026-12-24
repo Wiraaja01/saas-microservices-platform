@@ -93,9 +93,9 @@ infra/onprem/terraform/terraform.tfvars.example
 infra/onprem/terraform/README.md
 
 
-kubernetes/**/secret.yaml
-kubernetes/**/secrets.yaml
-kubernetes/**/*-secret.yaml
+kubernetes_manual/**/secret.yaml
+kubernetes_manual/**/secrets.yaml
+kubernetes_manual/**/*-secret.yaml
 *.kubeconfig
 kubeconfig
 .kube/
