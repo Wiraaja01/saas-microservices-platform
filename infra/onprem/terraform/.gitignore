@@ -1,0 +1,27 @@
+# Terraform state & backup — jangan di-commit
+*.tfstate
+*.tfstate.backup
+*.tfstate.*
+
+# Terraform vars (sensitive / lokal) — jangan di-commit
+*.tfvars
+*.tfvars.json
+terraform.tfvars.example
+
+# Terraform local/cache
+.terraform/
+.terraform.lock.hcl
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Backup files umum
+*.backup
+*.bak

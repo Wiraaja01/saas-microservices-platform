@@ -93,17 +93,9 @@ infra/onprem/terraform/terraform.tfvars.example
 infra/onprem/terraform/README.md
 
 
-# Kubernetes: manifest Secret (data base64 = mudah di-decode, jangan di-commit)
-# kubernetes_manual/ boleh di-commit, kecuali file Secret di tiap direktori service
-secret.yaml
-secrets.yaml
-secret*.yaml
-secrets*.yaml
-*-secret.yaml
-*-secrets.yaml
-secret-*.yaml
-secret*.yml
-secrets*.yml
+kubernetes_manual/**/secret.yaml
+kubernetes_manual/**/secrets.yaml
+kubernetes_manual/**/*-secret.yaml
 *.kubeconfig
 kubeconfig
 .kube/
@@ -146,4 +138,4 @@ docs/jaringan.md
 # Kalau nanti mau semua catatan lokal di-ignore sekaligus, pakai pola folder:
 # docs/local/
 
-monitoring/README.md
+./monitoring/README.md
