@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - apiservice-configmap.yaml
+  - apiservice-deployment.yaml
+  - apiservice-service.yaml
+# apiservice-secret.yaml sengaja tidak dicantumkan: file secret lokal di-ignore
+# dan dibuat di luar Git (lihat README).

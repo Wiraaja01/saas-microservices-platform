@@ -1,6 +1,6 @@
 # Microservice on Kubernetes with CI/CD
 
-A personal DevOps project: an AI API gateway platform running on a single-node k3s cluster on AWS. Infrastructure is provisioned with Terraform, applications are delivered by Flux GitOps after GitHub Actions builds and scans them, and observability runs as a lean LGTM stack behind Cloudflare Access.
+A personal DevOps project: an AI API gateway platform running on a single-node k3s cluster on AWS. Infrastructure is provisioned with Terraform, applications are delivered with Argo CD after GitHub Actions builds and scans them, and observability runs as a lean LGTM stack behind Cloudflare Access.
 
 ## Project Overview
 
@@ -15,7 +15,7 @@ A personal DevOps project: an AI API gateway platform running on a single-node k
   - `worker-service` — RabbitMQ consumer that persists request logs.
   - PostgreSQL (StatefulSet + PVC), Redis, and RabbitMQ.
 
-- **Delivery:** Flux reconciles `clusters_GitOps/apps`, `clusters_GitOps/infrastructure`, and `clusters_GitOps/monitoring`. Traefik (bundled with k3s) terminates TLS and routes `/`, `/api`, and `/v1`. Docker images are built and pushed by CI; Flux applies the manifests from Git.
+- **Delivery:** Argo CD reconciles the Kubernetes manifests from `clusters_GitOps/infrastructure`, `clusters_GitOps/apps`, and `clusters_GitOps/monitoring`. Traefik (bundled with k3s) terminates TLS and routes `/`, `/api`, and `/v1`. Docker images are built and pushed by CI; Argo CD syncs the desired state from Git.
 
 - **CI/CD:** GitHub Actions with one reusable workflow. Tests, SonarQube SAST, and (for API/Gateway) Trivy image scanning run before images are pushed to Docker Hub.
 
@@ -39,7 +39,7 @@ Public traffic resolves `tokenaiku.my.id` to the NAT Elastic IP. The NAT instanc
 
 ![On-prem architecture](./asset/image/On-Prem-Architecture.png)
 
-The same stack (k3s, Traefik, Flux, LGTM) moves to a self-hosted server. Ingress
+The same stack (k3s, Traefik, Argo CD, LGTM) moves to a self-hosted server. Ingress
 stays outbound-only through Cloudflare Tunnel, so no public IP, NAT/DNAT, or
 port forwarding is required. `infra/onprem/terraform` provisions the k3s VM on
 libvirt/KVM with cloud-init (Ubuntu Noble, storage pool `default`, qcow2
@@ -52,10 +52,10 @@ copy-on-write); see [`infra/onprem/terraform/README.md`](./infra/onprem/terrafor
 - Workflows live in `.github/workflows/`; `ci-template.yaml` is reusable and called per service.
 - Triggers are path-filtered pushes and pull requests to `main`.
 - Stages: build and test → SonarQube → Trivy (API/Gateway only) → push `:sha` and `:latest` to Docker Hub.
-- Deployment is GitOps: after the image is pushed, update the tag in Git and let Flux reconcile. Rollback is a revert of the manifest commit.
+- Deployment is GitOps: after the image is pushed, update the tag in Git and let Argo CD sync. Rollback is a revert of the manifest commit.
 
 ```bash
-kubectl apply -f clusters_GitOps/apps/<service>
+kubectl -n argocd get applications
 kubectl -n microservice-app rollout status deployment/<name>
 ```
 
@@ -64,7 +64,7 @@ kubectl -n microservice-app rollout status deployment/<name>
 ![Monitoring stack](./asset/image/Monitoring-Stack.png)
 
 - **Backend:** `monitoring/` runs Grafana, Loki (logs), Tempo (traces), and Mimir (metrics) with Docker Compose on the private monitoring host.
-- **Collection:** `clusters_GitOps/monitoring/alloy` deploys Alloy as a DaemonSet. It reads pod logs and forwards them to Loki, and listens on OTLP `4317`/`4318` for traces.
+- **Collection:** Alloy runs as a DaemonSet on k3s. It reads pod logs and forwards them to Loki, and listens on OTLP `4317`/`4318` for traces.
 - **Access:** Grafana is exposed at `https://grafana.tokenaiku.my.id` through a Cloudflare Tunnel and an Access policy. No monitoring port is opened to the internet.
 - **Traces and metrics** stay empty until the applications are instrumented with an OpenTelemetry SDK. Logs work out of the box.
 
@@ -105,21 +105,21 @@ aws ssm start-session --region ap-southeast-3 \
   --parameters '{"portNumber":["6443"],"localPortNumber":["6443"]}'
 ```
 
-Create the namespace and secrets, then apply the datastores:
+Argo CD ApplicationSet `microservices` syncs three paths from `main`:
+
+- `clusters_GitOps/infrastructure` — namespace, PostgreSQL, Redis, ingress, Cloudflare Tunnel
+- `clusters_GitOps/apps` — frontend, API, gateway, worker
+- `clusters_GitOps/monitoring` — Alloy DaemonSet
+
+Manifest Secret (`*-secret.yaml`) sengaja di-ignore dan tidak ikut Git. Setelah
+Argo CD membuat namespace `microservice-app`, terapkan secret dari file lokal
+yang tidak di-commit (atau buat ulang dengan `kubectl create secret`):
 
 ```bash
-kubectl apply -f kubernetes_manual/namespace.yml
-kubectl -n microservice-app create secret generic postgres-secret \
-  --from-literal=POSTGRES_USER=postgres \
-  --from-literal=POSTGRES_PASSWORD='change-me' \
-  --from-literal=POSTGRES_DB=saasdb
-kubectl apply -f kubernetes_manual/database
-kubectl apply -f kubernetes_manual/redis
-```
-
-Flux then reconciles the application and ingress manifests from `clusters_GitOps/`. Check the rollout:
-
-```bash
+kubectl apply -f clusters_GitOps/infrastructure/database/postgres-secret.yaml
+kubectl apply -f clusters_GitOps/apps/api-service/apiservice-secret.yaml
+kubectl apply -f clusters_GitOps/apps/gateway-service/gatewayservice-secret.yaml
+kubectl -n argocd get applications
 kubectl -n microservice-app get pods,svc,ingress
 ```
 
@@ -133,7 +133,7 @@ sudo docker compose up -d
 sudo docker compose ps
 ```
 
-Alloy is deployed by Flux. Once it is running, open Grafana and query logs:
+Alloy is managed by Argo CD. Once it is running, open Grafana and query logs:
 
 ```logql
 {namespace="microservice-app"}

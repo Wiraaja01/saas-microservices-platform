@@ -1,0 +1,50 @@
+extraObjects:
+  applicationset-microservices.yaml: |
+    apiVersion: argoproj.io/v1alpha1
+    kind: ApplicationSet
+    metadata:
+      name: microservices
+      namespace: argocd
+  spec:
+      goTemplate: true
+      goTemplateOptions:
+        - missingkey=error
+      generators:
+        - list:
+            elements:
+              - name: infra
+                path: clusters_GitOps/infrastructure
+                namespace: microservice-app
+              - name: apps
+                path: clusters_GitOps/apps
+                namespace: microservice-app
+              - name: monitoring
+                path: clusters_GitOps/monitoring
+                namespace: monitoring
+      template:
+        metadata:
+          name: '{{ "{{ .name }}" }}'
+          labels:
+            app.kubernetes.io/part-of: microservices-platform
+            platform.component: '{{ "{{ .name }}" }}'
+        spec:
+          project: default
+          source:
+            repoURL: https://github.com/Wiraaja01/saas-microservices-platform
+            targetRevision: main
+            path: '{{ "{{ .path }}" }}'
+          destination:
+            server: https://kubernetes.default.svc
+            namespace: '{{ "{{ .namespace }}" }}'
+          syncPolicy:
+            automated:
+              prune: true
+              selfHeal: true
+            syncOptions:
+              - CreateNamespace=true
+            retry:
+              limit: 5
+              backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

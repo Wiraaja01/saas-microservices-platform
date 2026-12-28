@@ -93,9 +93,13 @@ infra/onprem/terraform/terraform.tfvars.example
 infra/onprem/terraform/README.md
 
 
+# Secret manifests tetap lokal; jangan di-commit ke repo publik.
 kubernetes_manual/**/secret.yaml
 kubernetes_manual/**/secrets.yaml
 kubernetes_manual/**/*-secret.yaml
+clusters_GitOps/**/secret.yaml
+clusters_GitOps/**/secrets.yaml
+clusters_GitOps/**/*-secret.yaml
 *.kubeconfig
 kubeconfig
 .kube/
