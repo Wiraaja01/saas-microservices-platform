@@ -100,6 +100,7 @@ kubernetes_manual/**/*-secret.yaml
 clusters_GitOps/**/secret.yaml
 clusters_GitOps/**/secrets.yaml
 clusters_GitOps/**/*-secret.yaml
+clusters_GitOps/apps/api-service/vault-secret.json
 *.kubeconfig
 kubeconfig
 .kube/
@@ -135,10 +136,10 @@ tmp/
 # Local runtime databases & storage
 data/
 
-# Catatan belajar lokal — jangan ikut ke GitHub
-docs/cicd-api-service.md
-docs/panduan-sonarqube.md
-docs/jaringan.md
+# Catatan belajar lokal — jangan ikut ke GitHub.
+# Semua catatan lama (arsitektur, jaringan, akses-kubectl, cicd, sonarqube,
+# gitops, ADR) sudah digabung menjadi SATU file: docs/panduan-lengkap.md
+docs/panduan-lengkap.md
 # Kalau nanti mau semua catatan lokal di-ignore sekaligus, pakai pola folder:
 # docs/local/
 

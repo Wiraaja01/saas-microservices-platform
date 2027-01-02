@@ -33,6 +33,15 @@ locals {
       user_data = "user-data-agent.yaml.tftpl"
       network   = "network-config-agent.yaml.tftpl"
     }
+    monitoring = {
+      name      = var.vm03_name
+      mac       = var.vm03_mac
+      memory    = var.vm03_memory_kib
+      vcpu      = var.vm03_vcpu
+      disk      = var.vm03_disk_capacity_bytes
+      user_data = "user-data-monitoring.yaml.tftpl"
+      network   = "network-config.yaml.tftpl"
+    }
   }
 
   # Pakai URL dari variabel, lalu file lokal, terakhir unduh.

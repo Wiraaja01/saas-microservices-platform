@@ -96,7 +96,7 @@ terraform apply
 
 ### 3. Deploy the Application
 
-Access the k3s API through SSM port forwarding (full guide in [`docs/akses-kubectl.md`](./docs/akses-kubectl.md)):
+Access the k3s API through SSM port forwarding (full guide in [`docs/panduan-lengkap.md`](./docs/panduan-lengkap.md), bab 3):
 
 ```bash
 aws ssm start-session --region ap-southeast-3 \
@@ -154,8 +154,29 @@ docker compose up --build
 
 ## Documentation
 
-- [`docs/arsitektur.md`](./docs/arsitektur.md) — infrastructure, ingress, and network diagrams.
-- [`docs/jaringan.md`](./docs/jaringan.md) — VPC, security groups, NAT/iptables, and DNS.
-- [`docs/akses-kubectl.md`](./docs/akses-kubectl.md) — kubectl access through SSM.
-- [`docs/cicd-api-service.md`](./docs/cicd-api-service.md) — pipeline details.
+Semua catatan project digabung menjadi **satu dokumen lengkap**:
+[`docs/panduan-lengkap.md`](./docs/panduan-lengkap.md).
+
+> Dokumen ini adalah catatan belajar lokal (di-ignore `.gitignore`) karena
+> memuat detail infrastruktur. Kalau repo di-clone fresh, file ini tidak ikut.
+
+Isi per bab:
+
+| Bab | Topik |
+|---|---|
+| 0–1 | Peta repo, arsitektur AWS & on-prem, ingress (Cloudflare Tunnel vs NAT DNAT) |
+| 2 | Jaringan & DNS — VPC, route table, security group, NAT/iptables, CoreDNS |
+| 3 | Akses `kubectl` lewat SSM port-forwarding, kubeconfig, keepalive |
+| 4 | Infrastructure as Code — Terraform AWS & libvirt/KVM |
+| 5 | Aplikasi & manifest — probe, resource limit, secret di luar Git, TLS |
+| 6 | GitOps Argo CD — ApplicationSet, Helm, selfHeal, troubleshooting |
+| 7 | CI/CD GitHub Actions — reusable workflow, SonarCloud, Trivy, strategi deploy |
+| 8 | **Monitoring & observability** — LGTM, Alloy via Docker Compose **dan** via Helm, OpenTelemetry, LogQL/PromQL/TraceQL, alerting |
+| 9 | Keamanan & hardening — RBAC, NetworkPolicy, Pod Security, secret management |
+| 10 | Backup, restore & disaster recovery — etcd/SQLite, Postgres, PVC, RPO/RTO |
+| 11 | Incident handling & 12 runbook spesifik + template postmortem |
+| 12 | Keputusan arsitektur (ADR-0001 NAT instance, ADR-0002 k3s, ADR-0003 SSM) |
+| 13 | Cheat sheet perintah (kubectl, docker, helm, aws, terraform, git, alloy) |
+| 14 | Jalur belajar, lab, dan 42 soal interview |
+| 15–16 | Glosarium & referensi file |
 

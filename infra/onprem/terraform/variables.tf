@@ -137,3 +137,40 @@ variable "k3s_token" {
   default     = ""
   sensitive   = true
 }
+
+# --- VM_MON_01 (monitoring) -------------------------------------------------
+variable "vm03_name" {
+  description = "Nama domain sekaligus hostname VM monitoring."
+  type        = string
+  default     = "VM_MON"
+}
+
+variable "vm03_mac" {
+  description = "MAC address VM monitoring, harus unik dan huruf kecil."
+  type        = string
+  default     = "52:54:00:aa:bb:03"
+}
+
+variable "vm03_memory_kib" {
+  description = "RAM VM monitoring dalam KiB. 3145728 = 3 GiB (cukup untuk Docker Compose atau k3s + Helm LGTM skala lab)."
+  type        = number
+  default     = 3145728
+}
+
+variable "vm03_vcpu" {
+  description = "Jumlah vCPU VM monitoring."
+  type        = number
+  default     = 2
+}
+
+variable "vm03_disk_capacity_bytes" {
+  description = "Kapasitas disk root VM monitoring. 51539607552 = 48 GiB (ruang untuk image + log/metrics)."
+  type        = number
+  default     = 51539607552
+}
+
+variable "monitoring_install_k3s" {
+  description = "true = install k3s server standalone di VM monitoring saat cloud-init (tanpa Argo CD). false = hanya Docker Compose + Helm CLI."
+  type        = bool
+  default     = false
+}

@@ -1,14 +1,25 @@
 locals {
-  server_ipv4  = try(flatten([for iface in data.libvirt_domain_interface_addresses.vm["server"].interfaces : [for addr in iface.addrs : addr.addr if addr.type == "ipv4"]])[0], null)
-  worker_ipv4_ = try(flatten([for iface in data.libvirt_domain_interface_addresses.vm["worker"].interfaces : [for addr in iface.addrs : addr.addr if addr.type == "ipv4"]])[0], null)
-  server_ssh   = "ssh ${var.ssh_user}@${local.server_ipv4}"
-  worker_ssh   = "ssh ${var.ssh_user}@${local.worker_ipv4_}"
+  ipv4_by_key = {
+    for k, d in data.libvirt_domain_interface_addresses.vm : k => try(
+      flatten([for iface in d.interfaces : [for addr in iface.addrs : addr.addr if addr.type == "ipv4"]])[0],
+      null
+    )
+  }
+  ssh_by_key = {
+    for k, ip in local.ipv4_by_key : k => "ssh ${var.ssh_user}@${ip}"
+  }
+  server_ipv4     = local.ipv4_by_key["server"]
+  worker_ipv4_    = local.ipv4_by_key["worker"]
+  monitoring_ipv4 = local.ipv4_by_key["monitoring"]
+  server_ssh      = local.ssh_by_key["server"]
+  worker_ssh      = local.ssh_by_key["worker"]
+  monitoring_ssh  = local.ssh_by_key["monitoring"]
   vms_map = {
     for k, d in libvirt_domain.vm : k => {
       name = d.name
       uuid = d.uuid
-      ipv4 = k == "server" ? local.server_ipv4 : local.worker_ipv4_
-      ssh  = k == "server" ? local.server_ssh : local.worker_ssh
+      ipv4 = local.ipv4_by_key[k]
+      ssh  = local.ssh_by_key[k]
     }
   }
 }
@@ -56,4 +67,18 @@ output "worker_ssh_command" {
 output "vms" {
   description = "Semua VM dalam map."
   value       = local.vms_map
+}
+output "monitoring_ipv4" {
+  description = "IPv4 VM_MON_01 dari lease DHCP."
+  value       = local.monitoring_ipv4
+}
+
+output "monitoring_ssh_command" {
+  description = "Perintah SSH ke VM_MON_01."
+  value       = local.monitoring_ssh
+}
+
+output "monitoring_next_step" {
+  description = "Langkah awal monitoring di VM_MON_01 (Docker Compose dulu; Helm dipakai dari WSL nanti saat pindah ke k3s)."
+  value       = "Docker Compose: ${local.monitoring_ssh} ; nanti k3s standalone: k3s.yaml -> ~/.kube/config.monitoring lalu helm dari WSL"
 }
